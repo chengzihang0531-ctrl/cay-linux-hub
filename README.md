@@ -6,9 +6,19 @@ A graphical one-click setup tool for Linux beginners: install common apps and a 
 
 ## 功能 / Features
 
-- **常用软件 / Common apps**：Google Chrome、微信 WeChat、QQ、LibreOffice、VLC、GIMP、Visual Studio Code
-- **中文环境 / Chinese environment**：Fcitx5 拼音输入法 (Pinyin input method)、思源黑体 (Noto Sans CJK font)
-- **系统工具 / System tools**：Timeshift 系统备份 (system backup)、htop、neofetch、解压工具 (archive tools)
+共 60 个常用软件，7 个分类，带搜索框 / 60 popular apps in 7 categories, with search:
+
+- **常用软件 / Common apps (11)**：Google Chrome、Firefox、Chromium、微信 WeChat、QQ、Telegram、Discord、Thunderbird、Obsidian、qBittorrent、Flameshot
+- **中文环境 / Chinese environment (5)**：Fcitx5 拼音 (Pinyin)、Rime、思源黑体 (Noto Sans CJK)、文泉驿 (WenQuanYi)、中文语言包 (Chinese language pack)
+- **办公学习 / Office & study (6)**：LibreOffice、WPS Office、Okular、Calibre、Anki、Zotero
+- **影音创作 / Media & creation (13)**：VLC、MPV、OBS Studio、Kdenlive、Audacity、Blender、Inkscape、Krita、GIMP、HandBrake、Spotify、Rhythmbox、Shotwell
+- **开发工具 / Development (12)**：Visual Studio Code、Git、Docker、Node.js、Python pip、OpenJDK、FileZilla、Remmina、VirtualBox、Wine、Vim、编译工具链 (build tools)
+- **游戏娱乐 / Games (2)**：Steam、Lutris
+- **系统工具 / System tools (11)**：Timeshift、htop、neofetch、解压工具 (archive tools)、归档管理器 (archive manager)、GParted、BleachBit、Synaptic、GNOME 优化工具 (Tweaks)、防火墙 (gufw)、Xfce 增强包 (goodies)
+
+**中英文切换 / Chinese & English UI**：侧边栏底部或「设置」里一键切换，立即生效并记住选择，下次打开保持。Switch instantly from the sidebar or Settings; your choice is remembered.
+
+**更新设置 / Updates**：「设置」里可查看当前版本、一键检查更新并下载安装新版本；打开时自动检查（可关闭）。Check the current version and update in one click from Settings; automatic check on startup can be turned off.
 
 每个项目真实检测安装状态（dpkg），安装走系统软件源或官方 deb 包，需要管理员权限时通过 pkexec 弹出图形密码框，安装日志实时显示在窗口底部。
 
@@ -23,15 +33,15 @@ Every item shows its real installation status (checked via dpkg). Installs use y
 
 ### 方式一：deb 包安装（推荐）/ Option 1: .deb package (recommended)
 
-到本仓库的 **Releases** 页面下载 `cay-linux-manager_1.0.1_all.deb`，双击安装（或右键用软件安装器打开），装完在开始菜单/应用列表里点「Cay Linux 管家」图标打开。卸载在软件中心里搜 cay-linux-manager 删除即可。
+到本仓库的 **Releases** 页面下载 `cay-linux-manager_1.1.0_all.deb`，双击安装（或右键用软件安装器打开），装完在开始菜单/应用列表里点「Cay Linux 管家」图标打开。卸载在软件中心里搜 cay-linux-manager 删除即可。
 
-Go to this repo's **Releases** page, download `cay-linux-manager_1.0.1_all.deb`, double-click to install, then launch "Cay Linux Manager" from your app menu. To uninstall, remove `cay-linux-manager` in your software center.
+Go to this repo's **Releases** page, download `cay-linux-manager_1.1.0_all.deb`, double-click to install, then launch "Cay Linux Manager" from your app menu. To uninstall, remove `cay-linux-manager` in your software center.
 
 也可以用命令安装 / Or install from the terminal:
 
 ```bash
-wget https://github.com/chengzihang0531-ctrl/cay-linux-manager/releases/download/v1.0.1/cay-linux-manager_1.0.1_all.deb
-sudo apt install ./cay-linux-manager_1.0.1_all.deb
+wget https://github.com/chengzihang0531-ctrl/cay-linux-manager/releases/download/v1.1.0/cay-linux-manager_1.1.0_all.deb
+sudo apt install ./cay-linux-manager_1.1.0_all.deb
 cay-linux-manager
 ```
 
@@ -56,12 +66,12 @@ python3 cay_manager.py
 
 ### 3. 安装软件 / Install apps
 
-1. 左侧选择分类（常用软件 / 中文环境 / 系统工具）。
+1. 左侧选择分类，或在顶部搜索框输入软件名。
 2. 找到想装的项目，状态显示「○ 未安装」的点 **安装** 按钮。
 3. 弹出密码框时输入你的系统登录密码（管理员权限，密码只交给系统验证，本工具不会保存）。
 4. 看窗口底部日志滚动，装完状态自动变成「● 已安装」。
 
-1. Pick a category on the left (Common apps / Chinese environment / System tools).
+1. Pick a category on the left, or search by name at the top.
 2. Find the item you want; if it shows "○ Not installed", click **Install**.
 3. Enter your system login password when prompted (admin rights; the password goes to the system for verification only and is never stored by this tool).
 4. Watch the log at the bottom; when done, the status flips to "● Installed".
@@ -85,6 +95,13 @@ python3 cay_manager.py
   This tool contains no proxy or circumvention features.
 
 ## 更新日志 / Changelog
+
+### v1.1.0 (2026-12-19)
+
+软件目录从 13 个扩充到 60 个（7 个分类：常用软件/中文环境/办公学习/影音创作/开发工具/游戏娱乐/系统工具），新增搜索框。新增中英文界面切换（侧边栏和设置里都能切，记住选择）。新增更新设置：查看版本、一键检查更新并下载安装、打开时自动检查开关。
+
+Catalog expanded from 13 to 60 apps in 7 categories, with search. Added Chinese/English UI switching (sidebar and Settings, remembered). Added update settings: version display, one-click update check and install, and an auto-check toggle.
+
 
 ### v1.0.1 (2026-12-19)
 
