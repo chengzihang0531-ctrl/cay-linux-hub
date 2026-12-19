@@ -22,7 +22,7 @@ os.environ.setdefault("DBUS_SESSION_BUS_ADDRESS",
                       f"unix:path=/run/user/{_uid}/bus")
 os.environ.setdefault("DISPLAY", ":0")
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 DOWNLOAD_DIR = os.path.expanduser("~/Downloads/cay-manager")
 CONFIG_PATH = os.path.expanduser("~/.config/cay-linux-manager/config.json")
 UPDATE_API = ("https://api.github.com/repos/chengzihang0531-ctrl/"
@@ -36,7 +36,7 @@ STR = {
         installed="● 已安装", not_installed="○ 未安装",
         btn_install="安装", btn_done="已安装", btn_web="打开官网",
         welcome="欢迎使用 Cay Linux Hub。点「安装」即可，安装时会弹出密码框，输入你的开机密码。",
-        open_web="打开官网下载页：{name}，下载 deb 包后双击即可安装",
+        open_web="打开官网下载页：{name}，按官网说明下载安装",
         start="开始安装：{name}",
         preparing="正在准备软件源并安装，第一次会久一点…",
         downloading="正在下载官方安装包，请稍等…",
@@ -61,6 +61,15 @@ STR = {
         set_net_fail="检查更新失败：网络连接不上 GitHub，请稍后再试。({exc})",
         set_new_log="发现新版本 v{v}，到「设置」里可以一键更新。",
         set_updating="正在下载并安装 v{v}…",
+        set_distro="当前系统",
+        support_full="完整支持", support_basic="基本支持",
+        support_exp="实验性支持", support_none="暂不支持自动安装",
+        btn_unsupported="暂不支持",
+        unsupported_reason="该软件在当前系统上没有可自动安装的版本，可到官网查看",
+        flatpak_via="通过 Flatpak 安装（跨发行版）",
+        flatpak_missing="需要先安装 Flatpak 才能用此方式",
+        distro_detected="检测到系统：{name}（{level}，包管理器 {pm}）",
+        update_web="新版本需到 GitHub 发布页手动下载对应安装包",
     ),
     "en": dict(
         app="Cay Linux Hub", logo="Cay Linux Hub",
@@ -71,7 +80,7 @@ STR = {
         welcome="Welcome to Cay Linux Hub. Click Install; "
                 "enter your login password when prompted.",
         open_web="Opening the official download page for {name}; "
-                 "download the .deb and double-click to install.",
+                 "follow the official instructions to install.",
         start="Installing: {name}",
         preparing="Preparing package sources and installing; "
                   "the first time takes a while…",
@@ -101,6 +110,16 @@ STR = {
                      "Try again later. ({exc})",
         set_new_log="New version v{v} available; update it in Settings.",
         set_updating="Downloading and installing v{v}…",
+        set_distro="Your system",
+        support_full="Full support", support_basic="Basic support",
+        support_exp="Experimental", support_none="Auto-install not supported yet",
+        btn_unsupported="Not supported",
+        unsupported_reason="No auto-installable build for your system; "
+                           "check the official website",
+        flatpak_via="Installs via Flatpak (cross-distro)",
+        flatpak_missing="Flatpak must be installed first for this method",
+        distro_detected="Detected system: {name} ({level}, package manager: {pm})",
+        update_web="Download the package for your system from the GitHub release page",
     ),
 }
 
@@ -347,6 +366,206 @@ ITEMS = [
           type="apt", pkgs=["xfce4-goodies"], check_pkg="xfce4-goodies"),
 ]
 
+# ---------- 发行版检测与多发行版适配 (v1.3.0) ----------
+# 支持分级（诚实标注）：full=实机验证过；basic=同机制/包名已核对但未实机；
+# exp=实验性；none=只能官网/源码。
+_APT_IDS = {"ubuntu", "debian", "linuxmint", "pop", "elementary", "zorin",
+            "neon", "kali", "raspbian", "deepin", "uos", "mx", "peppermint",
+            "kubuntu", "xubuntu", "lubuntu", "ubuntu-mate", "ubuntustudio"}
+_DNF_IDS = {"fedora", "rhel", "centos", "rocky", "almalinux", "ol", "nobara"}
+_PACMAN_IDS = {"arch", "manjaro", "endeavouros", "garuda", "artix", "cachyos"}
+_ZYPPER_IDS = {"opensuse-leap", "opensuse-tumbleweed", "opensuse", "sles",
+               "sled", "suse"}
+
+
+def detect_distro(os_release_path="/etc/os-release"):
+    """返回 dict(id, name, family, pm, level)。family: apt/dnf/pacman/zypper/unknown。"""
+    info = {}
+    try:
+        with open(os_release_path, encoding="utf-8") as fh:
+            for line in fh:
+                if "=" in line:
+                    k, v = line.strip().split("=", 1)
+                    info[k] = v.strip().strip('"')
+    except OSError:
+        pass
+    did = (info.get("ID") or "").lower()
+    like = (info.get("ID_LIKE") or "").lower().split()
+    name = info.get("PRETTY_NAME") or info.get("NAME") or "Linux"
+    family = "unknown"
+    for fam, ids in (("apt", _APT_IDS), ("dnf", _DNF_IDS),
+                     ("pacman", _PACMAN_IDS), ("zypper", _ZYPPER_IDS)):
+        if did in ids or any(x in ids for x in like):
+            family = fam
+            break
+    if family == "unknown":
+        # 按包管理器二进制兜底
+        for fam, binary in (("apt", "apt-get"), ("dnf", "dnf"),
+                            ("pacman", "pacman"), ("zypper", "zypper")):
+            if shutil.which(binary):
+                family = fam
+                break
+    if did in ("ubuntu", "xubuntu", "kubuntu", "lubuntu", "ubuntu-mate"):
+        level = "full"
+    elif family == "apt":
+        level = "basic"
+    elif family in ("dnf", "pacman"):
+        level = "basic"
+    elif family == "zypper":
+        level = "exp"
+    else:
+        level = "none"
+    pm = {"apt": "apt", "dnf": "dnf", "pacman": "pacman",
+          "zypper": "zypper"}.get(family, "-")
+    return dict(id=did, name=name, family=family, pm=pm, level=level)
+
+
+DISTRO = detect_distro()
+
+# 各发行版包名映射（键 = name_en）。字段：
+#   dnf/pacman/zypper: 包名列表；None = 该发行版无此包（走 Flatpak/官网）
+#   flatpak: Flathub 应用 ID（跨发行版兜底）
+#   rpm_url/rpm_file: 厂商官方 rpm 直链（Fedora/openSUSE）
+#   apt_alt: {发行版ID: 包名列表} Debian 系内部差异
+#   web_url: 非 apt 系时官网下载页（覆盖默认 url 的 deb 页）
+PKG_MAP = {
+    "Google Chrome": dict(
+        rpm_url="https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm",
+        rpm_file="google-chrome.rpm", rpm_check="google-chrome-stable",
+        flatpak="com.google.Chrome"),
+    "Firefox": dict(dnf=["firefox"], pacman=["firefox"],
+                    zypper=["MozillaFirefox"], flatpak="org.mozilla.firefox"),
+    "Chromium": dict(dnf=["chromium"], pacman=["chromium"],
+                     zypper=["chromium"], flatpak="org.chromium.Chromium",
+                     apt_alt={"debian": ["chromium"],
+                              "linuxmint": ["chromium"]},
+                     cmds=["chromium"]),
+    "WeChat": dict(prefer_web=True, flatpak="com.tencent.WeChat",
+                   web_url="https://linux.weixin.qq.com/"),
+    "QQ": dict(prefer_web=True, flatpak="com.qq.QQ"),
+    "Telegram": dict(dnf=["telegram-desktop"], pacman=["telegram-desktop"],
+                     zypper=["telegram-desktop"],
+                     flatpak="org.telegram.desktop"),
+    "Discord": dict(pacman=["discord"], flatpak="com.discordapp.Discord"),
+    "Thunderbird Mail": dict(dnf=["thunderbird"], pacman=["thunderbird"],
+                             zypper=["MozillaThunderbird"]),
+    "Obsidian": dict(pacman=["obsidian"], flatpak="md.obsidian.Obsidian"),
+    "qBittorrent": dict(dnf=["qbittorrent"], pacman=["qbittorrent"],
+                        zypper=["qbittorrent"],
+                        flatpak="org.qbittorrent.qBittorrent"),
+    "Flameshot": dict(dnf=["flameshot"], pacman=["flameshot"],
+                      zypper=["flameshot"], flatpak="org.flameshot.Flameshot"),
+    "Fcitx5 Pinyin input": dict(
+        dnf=["fcitx5", "fcitx5-chinese-addons", "fcitx5-configtool",
+             "fcitx5-autostart"],
+        pacman=["fcitx5-im", "fcitx5-chinese-addons"],
+        zypper=["fcitx5", "fcitx5-chinese-addons", "fcitx5-configtool"]),
+    "Rime input": dict(dnf=["fcitx5-rime"], pacman=["fcitx5-rime"],
+                       zypper=["fcitx5-rime"]),
+    "Noto Sans CJK font": dict(dnf=["google-noto-sans-cjk-fonts"],
+                               pacman=["noto-fonts-cjk"],
+                               zypper=["google-noto-sans-cjk-fonts"]),
+    "WenQuanYi Micro Hei font": dict(dnf=["wqy-microhei-fonts"],
+                                     pacman=["wqy-microhei"],
+                                     zypper=["wqy-microhei-fonts"]),
+    "Chinese language pack": dict(
+        dnf=["langpacks-zh_CN"],
+        apt_alt={"debian": ["task-chinese-s"]},
+        web_url="https://wiki.archlinux.org/title/Locale"),
+    "LibreOffice": dict(dnf=["libreoffice"], pacman=["libreoffice-fresh"],
+                        zypper=["libreoffice"],
+                        flatpak="org.libreoffice.LibreOffice"),
+    "WPS Office": dict(prefer_web=True, flatpak="com.wps.Office"),
+    "Okular PDF reader": dict(dnf=["okular"], pacman=["okular"],
+                              zypper=["okular"], flatpak="org.kde.okular"),
+    "Calibre e-books": dict(dnf=["calibre"], pacman=["calibre"],
+                            zypper=["calibre"],
+                            flatpak="com.calibre_ebook.calibre"),
+    "Anki flashcards": dict(pacman=["anki"], flatpak="net.ankiweb.Anki"),
+    "Zotero": dict(pacman=["zotero"], flatpak="org.zotero.Zotero"),
+    "VLC player": dict(dnf=["vlc"], pacman=["vlc"], zypper=["vlc"],
+                       flatpak="org.videolan.VLC"),
+    "MPV player": dict(pacman=["mpv"], zypper=["mpv"],
+                       flatpak="io.mpv.Mpv"),
+    "OBS Studio": dict(dnf=["obs-studio"], pacman=["obs-studio"],
+                       zypper=["obs-studio"], flatpak="com.obsproject.Studio"),
+    "Kdenlive video editor": dict(dnf=["kdenlive"], pacman=["kdenlive"],
+                                  zypper=["kdenlive"],
+                                  flatpak="org.kde.kdenlive"),
+    "Audacity": dict(dnf=["audacity"], pacman=["audacity"],
+                     zypper=["audacity"],
+                     flatpak="org.audacityteam.Audacity"),
+    "Blender 3D": dict(dnf=["blender"], pacman=["blender"],
+                       zypper=["blender"], flatpak="org.blender.Blender"),
+    "Inkscape": dict(dnf=["inkscape"], pacman=["inkscape"],
+                     zypper=["inkscape"], flatpak="org.inkscape.Inkscape"),
+    "Krita painting": dict(dnf=["krita"], pacman=["krita"],
+                           zypper=["krita"], flatpak="org.kde.krita"),
+    "GIMP": dict(dnf=["gimp"], pacman=["gimp"], zypper=["gimp"],
+                 flatpak="org.gimp.GIMP"),
+    "HandBrake": dict(pacman=["handbrake"], flatpak="fr.handbrake.ghb"),
+    "Spotify": dict(pacman=["spotify-launcher"],
+                    flatpak="com.spotify.Client"),
+    "Rhythmbox": dict(dnf=["rhythmbox"], pacman=["rhythmbox"],
+                      zypper=["rhythmbox"], flatpak="org.gnome.Rhythmbox3"),
+    "Shotwell": dict(dnf=["shotwell"], pacman=["shotwell"],
+                     zypper=["shotwell"], flatpak="org.gnome.Shotwell"),
+    "Visual Studio Code": dict(
+        pacman=["code"],
+        rpm_url="https://code.visualstudio.com/sha/download?build=stable&os=linux-rpm-x64",
+        rpm_file="vscode.rpm", rpm_check="code",
+        flatpak="com.visualstudio.code"),
+    "Git": dict(dnf=["git"], pacman=["git"], zypper=["git"]),
+    "Docker": dict(dnf=["moby-engine"], pacman=["docker"],
+                   zypper=["docker"]),
+    "Node.js + npm": dict(dnf=["nodejs", "npm"], pacman=["nodejs", "npm"],
+                          zypper=["nodejs", "npm"]),
+    "Python pip": dict(dnf=["python3-pip"], pacman=["python-pip"],
+                       zypper=["python3-pip"]),
+    "OpenJDK (Java)": dict(dnf=["java-latest-openjdk-devel"],
+                           pacman=["jdk-openjdk"],
+                           zypper=["java-21-openjdk-devel"]),
+    "FileZilla": dict(dnf=["filezilla"], pacman=["filezilla"],
+                      zypper=["filezilla"],
+                      flatpak="org.filezillaproject.Filezilla"),
+    "Remmina remote desktop": dict(dnf=["remmina"], pacman=["remmina"],
+                                   zypper=["remmina"],
+                                   flatpak="org.remmina.Remmina"),
+    "VirtualBox": dict(pacman=["virtualbox", "virtualbox-host-dkms"], zypper=["virtualbox"],
+                       web_url="https://www.virtualbox.org/wiki/Linux_Downloads"),
+    "Wine": dict(dnf=["wine"], pacman=["wine"], zypper=["wine"]),
+    "Vim editor": dict(dnf=["vim-enhanced"], pacman=["vim"],
+                       zypper=["vim"]),
+    "Build tools": dict(dnf=["@c-development"], pacman=["base-devel"],
+                        zypper=["patterns-devel-base-devel_basis"]),
+    "Steam": dict(pacman=["steam"], flatpak="com.valvesoftware.Steam"),
+    "Lutris": dict(dnf=["lutris"], pacman=["lutris"], zypper=["lutris"],
+                   flatpak="net.lutris.Lutris"),
+    "Timeshift backup": dict(dnf=["timeshift"], pacman=["timeshift"],
+                             zypper=["timeshift"]),
+    "htop": dict(dnf=["htop"], pacman=["htop"], zypper=["htop"]),
+    "neofetch": dict(dnf=["fastfetch"], pacman=["fastfetch"],
+                     zypper=["fastfetch"]),
+    "Archive tools": dict(dnf=["7zip"], pacman=["7zip", "unrar"],
+                          zypper=["7zip"]),
+    "Archive manager": dict(dnf=["file-roller"], pacman=["file-roller"],
+                            zypper=["file-roller"]),
+    "GParted": dict(dnf=["gparted"], pacman=["gparted"],
+                    zypper=["gparted"]),
+    "BleachBit cleaner": dict(dnf=["bleachbit"], pacman=["bleachbit"],
+                              zypper=["bleachbit"],
+                              flatpak="org.bleachbit.BleachBit"),
+    "Synaptic": dict(dnf=["dnfdragora"], zypper=["yast2-packager"],
+                     web_url="https://wiki.archlinux.org/title/Pacman/Tips_and_tricks"),
+    "GNOME Tweaks": dict(dnf=["gnome-tweaks"], pacman=["gnome-tweaks"],
+                         zypper=["gnome-tweaks"]),
+    "Firewall (gufw)": dict(dnf=["firewall-config"], pacman=["gufw"],
+                            zypper=["firewall-config"]),
+    "Xfce goodies": dict(dnf=["@xfce-apps", "@xfce-extra-plugins"],
+                         pacman=["xfce4-goodies"],
+                         zypper=["patterns-xfce-xfce"]),
+}
+
 CSS = b"""
 window { background-color: #f5f5f7; }
 .sidebar { background-color: #ececf0; border-right: 1px solid #d9d9de; }
@@ -403,27 +622,117 @@ def save_config(cfg):
         pass
 
 
-def _pkg_installed(pkg):
+def _dpkg_installed(pkg):
     r = subprocess.run(["dpkg-query", "-W", "-f=${Status}", pkg],
                        capture_output=True, text=True)
     return "install ok installed" in r.stdout
 
 
-def is_installed(item):
-    pkgs = item.get("check_pkgs")
+def _rpm_installed(pkg):
+    r = subprocess.run(["rpm", "-q", pkg], capture_output=True, text=True)
+    return r.returncode == 0
+
+
+def _pacman_installed(pkg):
+    r = subprocess.run(["pacman", "-Q", pkg], capture_output=True, text=True)
+    return r.returncode == 0
+
+
+_flatpak_cache = None
+
+
+def _flatpak_installed(app_id):
+    global _flatpak_cache
+    if not shutil.which("flatpak"):
+        return False
+    if _flatpak_cache is None:
+        r = subprocess.run(["flatpak", "list", "--app",
+                            "--columns=application"],
+                           capture_output=True, text=True)
+        _flatpak_cache = set(r.stdout.split())
+    return app_id in _flatpak_cache
+
+
+def _native_pkgs(item, family):
+    """该发行版族的原生包名列表；None = 无原生包。"""
+    m = PKG_MAP.get(item["name_en"], {})
+    if family == "apt":
+        alt = (m.get("apt_alt") or {})
+        if DISTRO["id"] in alt:
+            return alt[DISTRO["id"]]
+        if item["type"] == "apt":
+            return item.get("pkgs")
+        return None
+    return m.get(family)
+
+
+def resolve_action(item):
+    """决定当前系统上这个软件怎么装。
+    返回 dict(kind, pkgs/url/file/flatpak)。kind:
+    apt/deb/dnf/rpm/pacman/zypper/flatpak/web/none。"""
+    fam = DISTRO["family"]
+    m = PKG_MAP.get(item["name_en"], {})
+    # 自更新等直链包：类型与当前包管理器匹配时直接装
+    if item["type"] == "rpm" and fam in ("dnf", "zypper"):
+        return dict(kind="rpm", url=item["url"], file=item["file"])
+    if fam == "apt":
+        if item["type"] == "apt":
+            return dict(kind="apt", pkgs=_native_pkgs(item, "apt"))
+        if item["type"] == "deb":
+            return dict(kind="deb", url=item["url"], file=item["file"])
+        return dict(kind="web", url=item["url"])
+    # 非 apt 系：原生包优先，其次厂商 rpm，再 Flatpak，最后官网
+    pkgs = _native_pkgs(item, fam) if fam != "unknown" else None
     if pkgs:
-        return all(_pkg_installed(p) for p in pkgs)
-    pkg = item.get("check_pkg")
-    if pkg and _pkg_installed(pkg):
-        return True
+        return dict(kind=fam, pkgs=pkgs)
+    if fam in ("dnf", "zypper") and m.get("rpm_url"):
+        return dict(kind="rpm", url=m["rpm_url"], file=m["rpm_file"])
+    url = m.get("web_url") or item.get("url")
+    if not url and m.get("flatpak"):
+        url = "https://flathub.org/apps/" + m["flatpak"]
+    if m.get("prefer_web") and url:
+        return dict(kind="web", url=url)
+    if m.get("flatpak") and shutil.which("flatpak"):
+        return dict(kind="flatpak", flatpak=m["flatpak"])
+    if url:
+        return dict(kind="web", url=url)
+    return dict(kind="none")
+
+
+def is_installed(item):
+    fam = DISTRO["family"]
+    m = PKG_MAP.get(item["name_en"], {})
     cmd = item.get("check_cmd")
     if cmd and shutil.which(cmd):
+        return True
+    for extra in m.get("cmds", []):
+        if shutil.which(extra):
+            return True
+    if fam == "apt":
+        pkgs = item.get("check_pkgs")
+        if pkgs:
+            return all(_dpkg_installed(p) for p in pkgs)
+        pkg = item.get("check_pkg")
+        if pkg and _dpkg_installed(pkg):
+            return True
+    elif fam in ("dnf", "zypper"):
+        for p in (_native_pkgs(item, fam) or []):
+            if _rpm_installed(p.split()[0]):
+                return True
+        pkg = m.get("rpm_check") or item.get("check_pkg")
+        if pkg and _rpm_installed(pkg):
+            return True
+    elif fam == "pacman":
+        for p in (_native_pkgs(item, fam) or []):
+            if _pacman_installed(p):
+                return True
+    if m.get("flatpak") and _flatpak_installed(m["flatpak"]):
         return True
     return False
 
 
 def apt_install_cmd(targets):
-    """一条 pkexec 命令完成：开 universe 源 + 刷新索引 + 安装。"""
+    """一条 pkexec 命令完成：开 universe 源 + 刷新索引 + 安装（apt 系）。"""
     script = (
         "export DEBIAN_FRONTEND=noninteractive; "
         "if command -v add-apt-repository >/dev/null 2>&1; then "
@@ -432,6 +741,33 @@ def apt_install_cmd(targets):
         "apt-get install -y " + " ".join(shlex.quote(t) for t in targets)
     )
     return ["pkexec", "sh", "-c", script]
+
+
+def native_install_cmd(kind, targets):
+    """dnf/pacman/zypper 的 pkexec 安装命令。"""
+    quoted = " ".join(shlex.quote(t) for t in targets)
+    if kind == "dnf":
+        script = "dnf install -y " + quoted
+    elif kind == "pacman":
+        script = "pacman -S --needed --noconfirm " + quoted
+    elif kind == "zypper":
+        script = "zypper --non-interactive install " + quoted
+    elif kind == "rpm":
+        mgr = "dnf install -y" if DISTRO["family"] == "dnf" \
+            else "zypper --non-interactive install"
+        script = mgr + " " + quoted
+    else:
+        raise ValueError(kind)
+    return ["pkexec", "sh", "-c", script]
+
+
+def flatpak_install_cmd(app_id):
+    script = (
+        "flatpak remote-add --user --if-not-exists flathub "
+        "https://dl.flathub.org/repo/flathub.flatpakrepo; "
+        "flatpak install --user -y flathub " + shlex.quote(app_id)
+    )
+    return ["sh", "-c", script]
 
 
 def _version_tuple(v):
@@ -548,6 +884,11 @@ class Manager(Gtk.Window):
 
         self.apply_lang()
         self.log(self.s("welcome"))
+        level_key = {"full": "support_full", "basic": "support_basic",
+                     "exp": "support_exp",
+                     "none": "support_none"}[DISTRO["level"]]
+        self.log(self.s("distro_detected").format(
+            name=DISTRO["name"], level=self.s(level_key), pm=DISTRO["pm"]))
         if self.cfg.get("auto_check", True):
             threading.Thread(target=self.check_update,
                              args=(True,), daemon=True).start()
@@ -648,7 +989,13 @@ class Manager(Gtk.Window):
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         name = Gtk.Label(label=self.item_name(item), xalign=0)
         name.get_style_context().add_class("card-name")
-        desc = Gtk.Label(label=self.item_desc(item), xalign=0)
+        action = resolve_action(item)
+        desc_text = self.item_desc(item)
+        if action["kind"] == "flatpak":
+            desc_text += " · " + self.s("flatpak_via")
+        elif action["kind"] == "none":
+            desc_text += " · " + self.s("unsupported_reason")
+        desc = Gtk.Label(label=desc_text, xalign=0)
         desc.get_style_context().add_class("card-desc")
         desc.set_line_wrap(True)
         texts.pack_start(name, False, False, 2)
@@ -666,15 +1013,18 @@ class Manager(Gtk.Window):
 
         if installed:
             label = self.s("btn_done")
-        elif item["type"] == "web":
+        elif action["kind"] == "web":
             label = self.s("btn_web")
+        elif action["kind"] == "none":
+            label = self.s("btn_unsupported")
         else:
             label = self.s("btn_install")
         btn = Gtk.Button(label=label)
         btn.get_style_context().add_class(
-            "done-btn" if installed else "install-btn")
-        btn.set_sensitive(not installed
-                          and (not self.busy or item["type"] == "web"))
+            "done-btn" if installed or action["kind"] == "none"
+            else "install-btn")
+        btn.set_sensitive(not installed and action["kind"] != "none"
+                          and (not self.busy or action["kind"] == "web"))
         btn.set_valign(Gtk.Align.CENTER)
         btn.connect("clicked", self.on_install, item)
         card.pack_start(btn, False, False, 0)
@@ -698,6 +1048,11 @@ class Manager(Gtk.Window):
             return card
 
         row(f"{self.s('set_version')}：v{VERSION}")
+        level_key = {"full": "support_full", "basic": "support_basic",
+                     "exp": "support_exp",
+                     "none": "support_none"}[DISTRO["level"]]
+        row(f"{self.s('set_distro')}：{DISTRO['name']} · "
+            f"{self.s(level_key)} · {DISTRO['pm']}")
 
         status_text = {
             "idle": "", "checking": self.s("set_checking"),
@@ -726,6 +1081,8 @@ class Manager(Gtk.Window):
                 note_lbl.set_margin_start(16)
                 note_lbl.set_margin_end(16)
                 box.pack_start(note_lbl, False, False, 4)
+            if not deb_url:
+                row(self.s("update_web"))
             if deb_url:
                 dl_btn = Gtk.Button(label=self.s("set_download"))
                 dl_btn.get_style_context().add_class("install-btn")
@@ -765,11 +1122,14 @@ class Manager(Gtk.Window):
             tag = data.get("tag_name", "")
             latest = tag.lstrip("v")
             notes = (data.get("body") or "").strip()
+            want = ".deb" if DISTRO["family"] == "apt" else \
+                ".rpm" if DISTRO["family"] in ("dnf", "zypper") else ""
             deb_url = ""
-            for asset in data.get("assets", []):
-                if asset.get("name", "").endswith(".deb"):
-                    deb_url = asset.get("browser_download_url", "")
-                    break
+            if want:
+                for asset in data.get("assets", []):
+                    if asset.get("name", "").endswith(want):
+                        deb_url = asset.get("browser_download_url", "")
+                        break
             if _version_tuple(latest) > _version_tuple(VERSION):
                 self.update_info = (latest, notes, deb_url)
                 self.update_state = "new"
@@ -790,8 +1150,9 @@ class Manager(Gtk.Window):
         if self.busy or not self.update_info:
             return
         version, _notes, deb_url = self.update_info
-        item = dict(cat="settings", type="deb", url=deb_url,
-                    file=f"cay-linux-hub_{version}_all.deb",
+        ext = "rpm" if DISTRO["family"] in ("dnf", "zypper") else "deb"
+        item = dict(cat="settings", type=ext, url=deb_url,
+                    file=f"cay-linux-hub_{version}_all.{ext}",
                     name_zh=f"Cay Linux Hub v{version}",
                     name_en=f"Cay Linux Hub v{version}",
                     desc_zh="", desc_en="", check_pkg="cay-linux-hub")
@@ -822,9 +1183,13 @@ class Manager(Gtk.Window):
 
     # ---------- 安装 ----------
     def on_install(self, _btn, item):
-        if item["type"] == "web":
+        action = resolve_action(item)
+        if action["kind"] == "web":
             self.log(self.s("open_web").format(name=self.item_name(item)))
-            subprocess.Popen(["xdg-open", item["url"]])
+            subprocess.Popen(["xdg-open", action["url"]])
+            return
+        if action["kind"] == "none":
+            self.log(self.s("unsupported_reason"))
             return
         if self.busy:
             return
@@ -846,21 +1211,39 @@ class Manager(Gtk.Window):
         name = self.item_name(item)
         try:
             self.log(self.s("start").format(name=name))
-            if item["type"] == "apt":
+            action = resolve_action(item)
+            kind = action["kind"]
+            if kind == "apt":
                 self.log(self.s("preparing"))
-                code = self.run_cmd(apt_install_cmd(item["pkgs"]))
-            else:  # deb
+                code = self.run_cmd(apt_install_cmd(action["pkgs"]))
+            elif kind in ("dnf", "pacman", "zypper"):
+                self.log(self.s("preparing"))
+                code = self.run_cmd(
+                    native_install_cmd(kind, action["pkgs"]))
+            elif kind == "flatpak":
+                self.log(self.s("preparing"))
+                code = self.run_cmd(flatpak_install_cmd(action["flatpak"]))
+                global _flatpak_cache
+                _flatpak_cache = None
+            elif kind in ("deb", "rpm"):
                 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
-                path = os.path.join(DOWNLOAD_DIR, item["file"])
+                path = os.path.join(DOWNLOAD_DIR, action["file"])
                 self.log(self.s("downloading"))
                 code = self.run_cmd(
                     ["curl", "-sS", "-L", "--fail", "-o", path,
-                     item["url"]])
+                     action["url"]])
                 if code == 0:
                     self.log(self.s("dl_done"))
-                    code = self.run_cmd(apt_install_cmd([path]))
+                    if kind == "deb":
+                        code = self.run_cmd(apt_install_cmd([path]))
+                    else:
+                        code = self.run_cmd(
+                            native_install_cmd("rpm", [path]))
                 else:
                     self.log(self.s("dl_fail"))
+            else:
+                code = 1
+                self.log(self.s("unsupported_reason"))
             if code == 0 and item.get("post"):
                 self.run_cmd(item["post"])
             if code == 0 and is_installed(item):

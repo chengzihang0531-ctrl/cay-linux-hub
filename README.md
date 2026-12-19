@@ -28,22 +28,50 @@ Every item shows its real installation status (checked via dpkg). Installs use y
 
 ## 系统要求 / Requirements
 
-- Ubuntu / Xubuntu 24.04 或同类 Debian 系发行版 (or similar Debian-based distro)
-- Python 3 + PyGObject（GTK 3），Ubuntu/Xubuntu 自带，无需额外安装 (preinstalled on Ubuntu/Xubuntu)
+- Python 3 + PyGObject（GTK 3）
+- 支持的发行版见下表。打开软件时会自动检测你的系统，设置页会显示支持等级；没有原生包的软件会自动改用 Flatpak 或打开官网，按钮置灰表示当前系统暂不支持自动安装。
+
+Supported distros are listed below. The app detects your system on startup and shows the support level in Settings. Apps without a native package fall back to Flatpak or the official website; a greyed-out button means auto-install is not available on your system yet.
+
+## 发行版适配 / Distro support (v1.3.0)
+
+| 发行版 / Distro | 支持程度 / Support | 包管理器 / PM | 安装本工具 / Install this tool |
+|---|---|---|---|
+| Ubuntu / Xubuntu 24.04 | 完整支持 Full (实机验证 tested) | apt | deb 包 .deb |
+| Debian 12/13、Linux Mint、Pop!_OS、elementary、Zorin、KDE neon 等 Debian 系 | 基本支持 Basic | apt | deb 包 .deb |
+| Fedora | 基本支持 Basic | dnf | rpm 包 .rpm |
+| Arch Linux / Manjaro / EndeavourOS | 基本支持 Basic | pacman | Arch 包 .pkg.tar.zst 或源码 source |
+| openSUSE Leap / Tumbleweed | 实验性 Experimental | zypper | rpm 包 .rpm |
+| 其他 / Others | 暂不支持自动安装 Not yet | - | 源码运行 run from source |
+
+说明 / Notes:
+
+- 基本支持 = 包名已逐项核对（Arch 用官方包数据库 API 验证），但未在该发行版实机测试；个别软件可能因仓库差异安装失败，日志会给出原因。
+  Basic = package names verified item by item (Arch via the official package API), but not yet tested on real hardware of that distro.
+- 需要第三方仓库的软件（如 Fedora 上要 RPM Fusion 的 Steam/Discord/HandBrake）不会静默给你加仓库，改用 Flatpak 版；没装 Flatpak 时按钮打开 Flathub 页面。
+  Apps needing third-party repos (e.g. Steam/Discord/HandBrake on Fedora via RPM Fusion) do not silently add repos; the Flatpak build is used instead.
+- Arch 上不自动装 AUR 包（安全原因），AUR 独有的软件走 Flatpak 或官网。
+  AUR packages are never auto-installed on Arch (safety); AUR-only apps use Flatpak or the official website.
+- 个别软件在不同发行版是同类替代：neofetch→fastfetch、Synaptic→dnfdragora/YaST、gufw→firewall-config。
+  Some apps are equivalents on other distros: neofetch→fastfetch, Synaptic→dnfdragora/YaST, gufw→firewall-config.
 
 ## 使用说明 / Usage
 
 ### 方式一：deb 包安装（推荐）/ Option 1: .deb package (recommended)
 
-到本仓库的 **Releases** 页面下载 `cay-linux-hub_1.2.0_all.deb`，双击安装（或右键用软件安装器打开），装完在开始菜单/应用列表里点「Cay Linux Hub」图标打开。卸载在软件中心里搜 cay-linux-hub 删除即可。
+到本仓库的 **Releases** 页面下载 `cay-linux-hub_1.3.0_all.deb`，双击安装（或右键用软件安装器打开），装完在开始菜单/应用列表里点「Cay Linux Hub」图标打开。卸载在软件中心里搜 cay-linux-hub 删除即可。
 
-Go to this repo's **Releases** page, download `cay-linux-hub_1.2.0_all.deb`, double-click to install, then launch "Cay Linux Hub" from your app menu. To uninstall, remove `cay-linux-hub` in your software center.
+Go to this repo's **Releases** page, download `cay-linux-hub_1.3.0_all.deb`, double-click to install, then launch "Cay Linux Hub" from your app menu. To uninstall, remove `cay-linux-hub` in your software center.
+
+Fedora / openSUSE 用户下载 `cay-linux-hub-1.3.0-1.noarch.rpm`，双击或 `sudo dnf install ./cay-linux-hub-1.3.0-1.noarch.rpm`（openSUSE 用 `sudo zypper install ./...rpm`）。Arch 用户下载 `cay-linux-hub-1.3.0-1-any.pkg.tar.zst` 后 `sudo pacman -U ./cay-linux-hub-1.3.0-1-any.pkg.tar.zst`，或用 `packaging/PKGBUILD` 自己打包。
+
+Fedora/openSUSE: download the `.rpm` and double-click, or `sudo dnf install ./cay-linux-hub-1.3.0-1.noarch.rpm` (openSUSE: `sudo zypper install ./...rpm`). Arch: `sudo pacman -U ./cay-linux-hub-1.3.0-1-any.pkg.tar.zst`, or build with `packaging/PKGBUILD`.
 
 也可以用命令安装 / Or install from the terminal:
 
 ```bash
-wget https://github.com/chengzihang0531-ctrl/cay-linux-hub/releases/download/v1.2.0/cay-linux-hub_1.2.0_all.deb
-sudo apt install ./cay-linux-hub_1.2.0_all.deb
+wget https://github.com/chengzihang0531-ctrl/cay-linux-hub/releases/download/v1.3.0/cay-linux-hub_1.3.0_all.deb
+sudo apt install ./cay-linux-hub_1.3.0_all.deb
 cay-linux-hub
 ```
 
@@ -97,6 +125,12 @@ python3 cay_manager.py
   This tool contains no proxy or circumvention features.
 
 ## 更新日志 / Changelog
+
+### v1.3.0 (2026-12-19)
+
+适配更多发行版：自动检测系统（/etc/os-release），除 Ubuntu/Debian 系（apt）外新增 Fedora（dnf）、Arch/Manjaro（pacman）、openSUSE（zypper，实验性）。60 个软件逐项映射各发行版包名，没有原生包的改用 Flatpak 或打开官网，不支持的按钮置灰并说明原因；设置页显示当前系统和支持等级。发布包新增 rpm 和 Arch 包（另附 PKGBUILD/spec）。支持分级诚实标注：Ubuntu 完整支持（实机验证），其余基本/实验性。
+
+More distros: the app now detects your system (/etc/os-release) and supports Fedora (dnf), Arch/Manjaro (pacman) and openSUSE (zypper, experimental) in addition to Ubuntu/Debian (apt). All 60 apps are mapped per distro; apps without a native package fall back to Flatpak or the official website, and unsupported ones are greyed out with a reason. Settings shows your system and support level. Release now includes .rpm and Arch packages (plus PKGBUILD/spec). Support levels are labelled honestly: full on Ubuntu (tested), basic/experimental elsewhere.
 
 ### v1.2.0 (2026-12-19)
 
