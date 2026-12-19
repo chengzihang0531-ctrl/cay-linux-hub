@@ -1,5 +1,5 @@
 Name:           cay-linux-hub
-Version:        1.3.0
+Version:        1.4.0
 Release:        1%{?dist}
 Summary:        Graphical one-click setup tool for Linux beginners
 License:        MIT
