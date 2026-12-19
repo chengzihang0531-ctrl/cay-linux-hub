@@ -1,0 +1,20 @@
+# Maintainer: cillicay (Cheng) <chengzihang0531@gmail.com>
+pkgname=cay-linux-hub
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="Graphical one-click setup tool for Linux beginners"
+arch=('any')
+url="https://github.com/chengzihang0531-ctrl/cay-linux-hub"
+license=('MIT')
+depends=('python' 'python-gobject' 'gtk3' 'polkit')
+source=("cay-linux-hub-$pkgver.tar.gz::https://github.com/chengzihang0531-ctrl/cay-linux-hub/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  cd "$srcdir/cay-linux-hub-$pkgver"
+  install -Dm644 cay_manager.py "$pkgdir/usr/share/cay-linux-hub/cay_manager.py"
+  install -Dm755 pkg2/usr/bin/cay-linux-hub "$pkgdir/usr/bin/cay-linux-hub"
+  install -Dm755 pkg2/usr/bin/cay-linux-manager "$pkgdir/usr/bin/cay-linux-manager"
+  install -Dm644 pkg2/usr/share/applications/cay-linux-hub.desktop \
+    "$pkgdir/usr/share/applications/cay-linux-hub.desktop"
+}
