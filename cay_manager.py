@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cay Linux 管家 / Cay Linux Manager
+"""Cay Linux Hub（原 Cay Linux 管家）
 给 Linux 新手的图形化一键配置工具：点按钮安装常用软件，不用敲命令。
 A graphical one-click setup tool for Linux beginners.
 """
@@ -22,20 +22,20 @@ os.environ.setdefault("DBUS_SESSION_BUS_ADDRESS",
                       f"unix:path=/run/user/{_uid}/bus")
 os.environ.setdefault("DISPLAY", ":0")
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 DOWNLOAD_DIR = os.path.expanduser("~/Downloads/cay-manager")
 CONFIG_PATH = os.path.expanduser("~/.config/cay-linux-manager/config.json")
 UPDATE_API = ("https://api.github.com/repos/chengzihang0531-ctrl/"
-              "cay-linux-manager/releases/latest")
+              "cay-linux-hub/releases/latest")
 
 # ---------- 界面文案（中/英两套，切换不残留） ----------
 STR = {
     "zh": dict(
-        app="Cay Linux 管家", logo="Cay 管家", tagline="Linux 新手一键配置",
+        app="Cay Linux Hub", logo="Cay Linux Hub", tagline="Linux 新手一键配置",
         settings="设置", search="搜索软件…", log_title="安装日志",
         installed="● 已安装", not_installed="○ 未安装",
         btn_install="安装", btn_done="已安装", btn_web="打开官网",
-        welcome="欢迎使用 Cay Linux 管家。点「安装」即可，安装时会弹出密码框，输入你的开机密码。",
+        welcome="欢迎使用 Cay Linux Hub。点「安装」即可，安装时会弹出密码框，输入你的开机密码。",
         open_web="打开官网下载页：{name}，下载 deb 包后双击即可安装",
         start="开始安装：{name}",
         preparing="正在准备软件源并安装，第一次会久一点…",
@@ -63,12 +63,12 @@ STR = {
         set_updating="正在下载并安装 v{v}…",
     ),
     "en": dict(
-        app="Cay Linux Manager", logo="Cay Manager",
+        app="Cay Linux Hub", logo="Cay Linux Hub",
         tagline="One-click setup for Linux beginners",
         settings="Settings", search="Search apps…", log_title="Install log",
         installed="● Installed", not_installed="○ Not installed",
         btn_install="Install", btn_done="Installed", btn_web="Open website",
-        welcome="Welcome to Cay Linux Manager. Click Install; "
+        welcome="Welcome to Cay Linux Hub. Click Install; "
                 "enter your login password when prompted.",
         open_web="Opening the official download page for {name}; "
                  "download the .deb and double-click to install.",
@@ -759,7 +759,7 @@ class Manager(Gtk.Window):
             GLib.idle_add(self.refresh)
         try:
             req = urllib.request.Request(
-                UPDATE_API, headers={"User-Agent": "cay-linux-manager"})
+                UPDATE_API, headers={"User-Agent": "cay-linux-hub"})
             with urllib.request.urlopen(req, timeout=20) as resp:
                 data = json.load(resp)
             tag = data.get("tag_name", "")
@@ -791,10 +791,10 @@ class Manager(Gtk.Window):
             return
         version, _notes, deb_url = self.update_info
         item = dict(cat="settings", type="deb", url=deb_url,
-                    file=f"cay-linux-manager_{version}_all.deb",
-                    name_zh=f"Cay Linux 管家 v{version}",
-                    name_en=f"Cay Linux Manager v{version}",
-                    desc_zh="", desc_en="", check_pkg="cay-linux-manager")
+                    file=f"cay-linux-hub_{version}_all.deb",
+                    name_zh=f"Cay Linux Hub v{version}",
+                    name_en=f"Cay Linux Hub v{version}",
+                    desc_zh="", desc_en="", check_pkg="cay-linux-hub")
         self.log(self.s("set_updating").format(v=version))
         self.busy = True
         self.refresh()

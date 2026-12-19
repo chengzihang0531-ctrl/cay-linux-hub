@@ -1,4 +1,6 @@
-# Cay Linux 管家 / Cay Linux Manager
+# Cay Linux Hub
+
+> 原 Cay Linux 管家，v1.2.0 起改名为 Cay Linux Hub。/ Formerly Cay Linux Manager, renamed to Cay Linux Hub in v1.2.0.
 
 给 Linux 新手的图形化一键配置工具：点按钮安装常用软件和中文环境，不用敲命令。
 
@@ -33,16 +35,16 @@ Every item shows its real installation status (checked via dpkg). Installs use y
 
 ### 方式一：deb 包安装（推荐）/ Option 1: .deb package (recommended)
 
-到本仓库的 **Releases** 页面下载 `cay-linux-manager_1.1.0_all.deb`，双击安装（或右键用软件安装器打开），装完在开始菜单/应用列表里点「Cay Linux 管家」图标打开。卸载在软件中心里搜 cay-linux-manager 删除即可。
+到本仓库的 **Releases** 页面下载 `cay-linux-hub_1.2.0_all.deb`，双击安装（或右键用软件安装器打开），装完在开始菜单/应用列表里点「Cay Linux Hub」图标打开。卸载在软件中心里搜 cay-linux-hub 删除即可。
 
-Go to this repo's **Releases** page, download `cay-linux-manager_1.1.0_all.deb`, double-click to install, then launch "Cay Linux Manager" from your app menu. To uninstall, remove `cay-linux-manager` in your software center.
+Go to this repo's **Releases** page, download `cay-linux-hub_1.2.0_all.deb`, double-click to install, then launch "Cay Linux Hub" from your app menu. To uninstall, remove `cay-linux-hub` in your software center.
 
 也可以用命令安装 / Or install from the terminal:
 
 ```bash
-wget https://github.com/chengzihang0531-ctrl/cay-linux-manager/releases/download/v1.1.0/cay-linux-manager_1.1.0_all.deb
-sudo apt install ./cay-linux-manager_1.1.0_all.deb
-cay-linux-manager
+wget https://github.com/chengzihang0531-ctrl/cay-linux-hub/releases/download/v1.2.0/cay-linux-hub_1.2.0_all.deb
+sudo apt install ./cay-linux-hub_1.2.0_all.deb
+cay-linux-hub
 ```
 
 ### 方式二：源码运行 / Option 2: Run from source
@@ -54,8 +56,8 @@ cay-linux-manager
 On the GitHub repo page, click **Code → Download ZIP** and extract it anywhere, or clone with git:
 
 ```bash
-git clone https://github.com/chengzihang0531-ctrl/cay-linux-manager.git
-cd cay-linux-manager
+git clone https://github.com/chengzihang0531-ctrl/cay-linux-hub.git
+cd cay-linux-hub
 ```
 
 ### 2. 运行 / Run
@@ -95,6 +97,12 @@ python3 cay_manager.py
   This tool contains no proxy or circumvention features.
 
 ## 更新日志 / Changelog
+
+### v1.2.0 (2026-12-19)
+
+改名：Cay Linux 管家 → Cay Linux Hub，名字更清爽。仓库、安装包、命令同步更名（旧命令 cay-linux-manager 保留兼容，旧仓库链接自动跳转）。功能不变。
+
+Renamed: Cay Linux Manager → Cay Linux Hub, a cleaner name. Repo, package and command renamed accordingly (the old cay-linux-manager command still works, old repo links redirect). No functional changes.
 
 ### v1.1.0 (2026-12-19)
 
