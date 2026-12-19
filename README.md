@@ -1,5 +1,6 @@
 # Cay Linux Hub
-**English:** One-click graphical setup for Linux beginners: 60 apps, no commands. Ubuntu full; Debian/Fedora/Arch basic; openSUSE experimental; other Linux from source. . **Download:** [Releases](https://github.com/chengzihang0531-ctrl/cay-linux-hub/releases)
+
+> **English:** One-click graphical setup for Linux beginners: 103 apps, batch install with checkboxes, no commands. Ubuntu full support; Debian/Fedora/Arch basic; openSUSE experimental; other Linux from source. Download: [Releases](https://github.com/chengzihang0531-ctrl/cay-linux-hub/releases)
 
 > 原 Cay Linux 管家，v1.2.0 起改名为 Cay Linux Hub。/ Formerly Cay Linux Manager, renamed to Cay Linux Hub in v1.2.0.
 
@@ -9,15 +10,24 @@ A graphical one-click setup tool for Linux beginners: install common apps and a 
 
 ## 功能 / Features
 
-共 60 个常用软件，7 个分类，带搜索框 / 60 popular apps in 7 categories, with search:
-
-- **常用软件 / Common apps (11)**：Google Chrome、Firefox、Chromium、微信 WeChat、QQ、Telegram、Discord、Thunderbird、Obsidian、qBittorrent、Flameshot
+共 103 个常用软件，8 个分类，带搜索框，每个软件都有可点击的官网链接 / 103 popular apps in 8 categories, with search and a clickable official-site link on every app:
+- **常用软件 / Common apps (21)**：Google Chrome、Firefox、Chromium、Brave、Vivaldi、Microsoft Edge、微信 WeChat、QQ、钉钉 DingTalk、飞书 Feishu、腾讯会议、Telegram、Discord、Thunderbird、Obsidian、qBittorrent、Flameshot、Bitwarden、LocalSend、Syncthing、Nextcloud 客户端
+- **国际常用 / Global apps (13)**：WhatsApp 网页版 (web)、Signal、Element、Slack、Zoom、Microsoft Teams 网页版 (web)、Notion 网页版 (web)、Proton Mail 网页版 (web)、YouTube、X (Twitter)、Instagram、Netflix 网页版 (web)、Disney+ 网页版 (web)——没有官方 Linux 版的给官方网页版入口并标注，不装非官方套壳 / apps without an official Linux build open the official web version, clearly labelled; no unofficial wrappers
 - **中文环境 / Chinese environment (5)**：Fcitx5 拼音 (Pinyin)、Rime、思源黑体 (Noto Sans CJK)、文泉驿 (WenQuanYi)、中文语言包 (Chinese language pack)
-- **办公学习 / Office & study (6)**：LibreOffice、WPS Office、Okular、Calibre、Anki、Zotero
-- **影音创作 / Media & creation (13)**：VLC、MPV、OBS Studio、Kdenlive、Audacity、Blender、Inkscape、Krita、GIMP、HandBrake、Spotify、Rhythmbox、Shotwell
-- **开发工具 / Development (12)**：Visual Studio Code、Git、Docker、Node.js、Python pip、OpenJDK、FileZilla、Remmina、VirtualBox、Wine、Vim、编译工具链 (build tools)
-- **游戏娱乐 / Games (2)**：Steam、Lutris
-- **系统工具 / System tools (11)**：Timeshift、htop、neofetch、解压工具 (archive tools)、归档管理器 (archive manager)、GParted、BleachBit、Synaptic、GNOME 优化工具 (Tweaks)、防火墙 (gufw)、Xfce 增强包 (goodies)
+- **办公学习 / Office & study (13)**：LibreOffice、WPS Office、ONLYOFFICE、Okular、Calibre、Anki、Zotero、Joplin、Logseq、Typora、MarkText、Xmind、draw.io
+- **影音创作 / Media & creation (16)**：VLC、MPV、OBS Studio、Kdenlive、Shotcut、Audacity、Blender、Inkscape、Krita、GIMP、HandBrake、Spotify、网易云音乐、YesPlayMusic、Rhythmbox、Shotwell
+- **开发工具 / Development (15)**：Visual Studio Code、Git、Docker、Node.js、Python pip、OpenJDK、FileZilla、Remmina、VirtualBox、Wine、Vim、编译工具链 (build tools)、Postman、DBeaver、RedisInsight
+- **游戏娱乐 / Games (3)**：Steam、Lutris、Heroic 游戏启动器 (Heroic Games Launcher)
+- **系统工具 / System tools (17)**：Timeshift、htop、neofetch、解压工具 (archive tools)、归档管理器 (archive manager)、GParted、BleachBit、Synaptic、GNOME 优化工具 (Tweaks)、防火墙 (gufw)、Xfce 增强包 (goodies)、Motrix、aria2、Stacer、Mission Center、PeaZip、Ventoy
+
+
+
+
+
+
+
+
+**批量安装 / Batch install (v1.4.0)**：每个软件前有勾选框，可跨分类、跨搜索勾选，底部批量栏显示已选数量；点「批量安装」先看确认清单（系统包/官方安装包/Flatpak/官网手动/跳过分组列出），确认后排队逐组安装，同组软件合并成一条命令，管理员密码尽量只弹一次；单个失败不中断整体，可中途取消，最后汇总成功/失败/跳过清单。已安装的勾了也会自动跳过。Tick the checkbox on any app (across categories and search), then hit "Batch install": a confirmation list groups apps into system packages / official packages / Flatpak / manual website download / skipped. Apps in the same group share one command so the admin password is asked once where possible; one failure does not stop the rest, you can cancel midway, and a success/failure/skip summary is shown at the end. Already-installed apps are skipped.
 
 **中英文切换 / Chinese & English UI**：侧边栏底部或「设置」里一键切换，立即生效并记住选择，下次打开保持。Switch instantly from the sidebar or Settings; your choice is remembered.
 
@@ -60,19 +70,19 @@ Supported distros are listed below. The app detects your system on startup and s
 
 ### 方式一：deb 包安装（推荐）/ Option 1: .deb package (recommended)
 
-到本仓库的 **Releases** 页面下载 `cay-linux-hub_1.3.0_all.deb`，双击安装（或右键用软件安装器打开），装完在开始菜单/应用列表里点「Cay Linux Hub」图标打开。卸载在软件中心里搜 cay-linux-hub 删除即可。
+到本仓库的 **Releases** 页面下载 `cay-linux-hub_1.4.0_all.deb`，双击安装（或右键用软件安装器打开），装完在开始菜单/应用列表里点「Cay Linux Hub」图标打开。卸载在软件中心里搜 cay-linux-hub 删除即可。
 
-Go to this repo's **Releases** page, download `cay-linux-hub_1.3.0_all.deb`, double-click to install, then launch "Cay Linux Hub" from your app menu. To uninstall, remove `cay-linux-hub` in your software center.
+Go to this repo's **Releases** page, download `cay-linux-hub_1.4.0_all.deb`, double-click to install, then launch "Cay Linux Hub" from your app menu. To uninstall, remove `cay-linux-hub` in your software center.
 
-Fedora / openSUSE 用户下载 `cay-linux-hub-1.3.0-1.noarch.rpm`，双击或 `sudo dnf install ./cay-linux-hub-1.3.0-1.noarch.rpm`（openSUSE 用 `sudo zypper install ./...rpm`）。Arch 用户下载 `cay-linux-hub-1.3.0-1-any.pkg.tar.zst` 后 `sudo pacman -U ./cay-linux-hub-1.3.0-1-any.pkg.tar.zst`，或用 `packaging/PKGBUILD` 自己打包。
+Fedora / openSUSE 用户下载 `cay-linux-hub-1.4.0-1.noarch.rpm`，双击或 `sudo dnf install ./cay-linux-hub-1.4.0-1.noarch.rpm`（openSUSE 用 `sudo zypper install ./...rpm`）。Arch 用户下载 `cay-linux-hub-1.4.0-1-any.pkg.tar.zst` 后 `sudo pacman -U ./cay-linux-hub-1.4.0-1-any.pkg.tar.zst`，或用 `packaging/PKGBUILD` 自己打包。
 
-Fedora/openSUSE: download the `.rpm` and double-click, or `sudo dnf install ./cay-linux-hub-1.3.0-1.noarch.rpm` (openSUSE: `sudo zypper install ./...rpm`). Arch: `sudo pacman -U ./cay-linux-hub-1.3.0-1-any.pkg.tar.zst`, or build with `packaging/PKGBUILD`.
+Fedora/openSUSE: download the `.rpm` and double-click, or `sudo dnf install ./cay-linux-hub-1.4.0-1.noarch.rpm` (openSUSE: `sudo zypper install ./...rpm`). Arch: `sudo pacman -U ./cay-linux-hub-1.4.0-1-any.pkg.tar.zst`, or build with `packaging/PKGBUILD`.
 
 也可以用命令安装 / Or install from the terminal:
 
 ```bash
-wget https://github.com/chengzihang0531-ctrl/cay-linux-hub/releases/download/v1.3.0/cay-linux-hub_1.3.0_all.deb
-sudo apt install ./cay-linux-hub_1.3.0_all.deb
+wget https://github.com/chengzihang0531-ctrl/cay-linux-hub/releases/download/v1.4.0/cay-linux-hub_1.4.0_all.deb
+sudo apt install ./cay-linux-hub_1.4.0_all.deb
 cay-linux-hub
 ```
 
@@ -126,6 +136,12 @@ python3 cay_manager.py
   This tool contains no proxy or circumvention features.
 
 ## 更新日志 / Changelog
+
+### v1.4.0 (2026-12-19)
+
+新增批量安装：每个软件加勾选框，分类页可全选本类，底部常驻批量栏（已选数量/清空/批量安装）；确认弹窗按系统包、官方安装包（deb/rpm）、Flatpak、官网手动下载、跳过分组列清单；同组软件合并一条命令安装，管理员密码尽量只弹一次，合并失败时在同一条命令内逐项重试；带进度条和当前项显示，可取消（当前组装完停），单个失败不中断整体，最后汇总成功/失败/跳过。勾选状态在切换分类、搜索、切换语言时保留。软件目录从 60 个扩到 103 个、7 类扩到 8 类（新增「国际常用」：WhatsApp/Teams/Notion 等无官方 Linux 版的给官方网页版入口并标注，Signal/Element/Slack/Zoom 给官方安装方式）；每个软件卡片新增可点击的「官网」链接。
+
+Batch install: every app gets a checkbox, with select-all per category and a persistent batch bar (selected count / clear / batch install). A confirmation dialog lists apps grouped by system packages, official packages (deb/rpm), Flatpak, manual website download and skipped. Apps in the same group are installed with one shared command (admin password asked once where possible, with per-app retries inside the same command if the combined install fails). Progress bar with current app, cancellable (stops after the current group), one failure does not stop the rest, and a success/failure/skip summary at the end. Selection survives category switches, search and language changes. Catalog grew from 60 to 103 apps in 8 categories (new "Global apps": WhatsApp/Teams/Notion and other apps without an official Linux build open the official web version, clearly labelled; Signal/Element/Slack/Zoom install officially). Every app card now has a clickable "Official site" link.
 
 ### v1.3.0 (2026-12-19)
 
