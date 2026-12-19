@@ -23,15 +23,15 @@ Every item shows its real installation status (checked via dpkg). Installs use y
 
 ### 方式一：deb 包安装（推荐）/ Option 1: .deb package (recommended)
 
-到本仓库的 **Releases** 页面下载 `cay-linux-manager_1.0.0_all.deb`，双击安装（或右键用软件安装器打开），装完在开始菜单/应用列表里点「Cay Linux 管家」图标打开。卸载在软件中心里搜 cay-linux-manager 删除即可。
+到本仓库的 **Releases** 页面下载 `cay-linux-manager_1.0.1_all.deb`，双击安装（或右键用软件安装器打开），装完在开始菜单/应用列表里点「Cay Linux 管家」图标打开。卸载在软件中心里搜 cay-linux-manager 删除即可。
 
-Go to this repo's **Releases** page, download `cay-linux-manager_1.0.0_all.deb`, double-click to install, then launch "Cay Linux Manager" from your app menu. To uninstall, remove `cay-linux-manager` in your software center.
+Go to this repo's **Releases** page, download `cay-linux-manager_1.0.1_all.deb`, double-click to install, then launch "Cay Linux Manager" from your app menu. To uninstall, remove `cay-linux-manager` in your software center.
 
 也可以用命令安装 / Or install from the terminal:
 
 ```bash
-wget https://github.com/chengzihang0531-ctrl/cay-linux-manager/releases/download/v1.0.0/cay-linux-manager_1.0.0_all.deb
-sudo apt install ./cay-linux-manager_1.0.0_all.deb
+wget https://github.com/chengzihang0531-ctrl/cay-linux-manager/releases/download/v1.0.1/cay-linux-manager_1.0.1_all.deb
+sudo apt install ./cay-linux-manager_1.0.1_all.deb
 cay-linux-manager
 ```
 
@@ -83,6 +83,18 @@ python3 cay_manager.py
   WeChat/QQ/VS Code/Chrome are downloaded from official sources; versions follow upstream.
 - 本工具不包含任何代理/翻墙功能。
   This tool contains no proxy or circumvention features.
+
+## 更新日志 / Changelog
+
+### v1.0.1 (2026-12-19)
+
+修复安装全部失败的 bug：程序启动时缺少 DBUS 会话地址，pkexec 弹不出图形密码框，退回文本认证后直接报错（`Error creating textual authentication agent`）。现在启动时自动补齐会话环境，密码框正常弹出。同时：安装前自动启用 universe 软件源并刷新索引；下载进度条不再刷爆日志；安装日志保存到 `~/.cache/cay-manager.log` 方便排查；密码没通过时给出明确提示。
+
+Fixed installs always failing: the app was missing the DBUS session address at startup, so pkexec could not show the graphical password prompt and fell back to textual authentication, which errored out (`Error creating textual authentication agent`). The session environment is now set up automatically. Also: universe repo is enabled and the package index refreshed before installing; download progress no longer floods the log; install logs are saved to `~/.cache/cay-manager.log`; a clear hint is shown when authentication fails.
+
+### v1.0.0 (2026-12-19)
+
+第一版。/ First release.
 
 ## 许可证 / License
 

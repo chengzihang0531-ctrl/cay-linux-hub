@@ -12,6 +12,14 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, GLib, Pango  # noqa: E402
 
+# pkexec 弹图形密码框需要 DBUS 会话地址；从桌面图标/远程启动时可能缺失，
+# 缺了它会退回文本认证并直接报错，所以启动时补上。
+_uid = os.getuid()
+os.environ.setdefault("XDG_RUNTIME_DIR", f"/run/user/{_uid}")
+os.environ.setdefault("DBUS_SESSION_BUS_ADDRESS",
+                      f"unix:path=/run/user/{_uid}/bus")
+os.environ.setdefault("DISPLAY", ":0")
+
 APP_NAME = "Cay Linux 管家"
 DOWNLOAD_DIR = os.path.expanduser("~/Downloads/cay-manager")
 
@@ -254,6 +262,13 @@ class Manager(Gtk.Window):
 
     # ---------- 日志 ----------
     def log(self, text):
+        try:
+            log_path = os.path.expanduser("~/.cache/cay-manager.log")
+            os.makedirs(os.path.dirname(log_path), exist_ok=True)
+            with open(log_path, "a", encoding="utf-8") as fh:
+                fh.write(text.rstrip("\n") + "\n")
+        except OSError:
+            pass
         def _append():
             end = self.log_buf.get_end_iter()
             self.log_buf.insert(end, text.rstrip("\n") + "\n")
@@ -312,6 +327,9 @@ class Manager(Gtk.Window):
                 self.log(f"{item['name']} 安装命令已执行，但未检测到，请查看上方日志")
             else:
                 self.log(f"✘ {item['name']} 安装失败（退出码 {code}），请查看上方日志")
+                if code in (126, 127):
+                    self.log("提示：这通常是管理员密码没通过或取消了密码框。"
+                             "点安装后会弹出密码框，请输入你的系统登录密码再确认。")
         except Exception as exc:  # noqa: BLE001
             self.log(f"出错：{exc}")
         finally:
