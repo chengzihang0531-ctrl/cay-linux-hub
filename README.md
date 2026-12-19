@@ -1,4 +1,5 @@
 # Cay Linux Hub
+**English:** One-click graphical setup for Linux beginners: 60 apps, no commands. Debian/Ubuntu full; Fedora/RHEL/openSUSE and Arch partial; other Linux via standalone binary. **Download:** [Releases](https://github.com/chengzihang0531-ctrl/cay-linux-hub/releases)
 
 > 原 Cay Linux 管家，v1.2.0 起改名为 Cay Linux Hub。/ Formerly Cay Linux Manager, renamed to Cay Linux Hub in v1.2.0.
 
